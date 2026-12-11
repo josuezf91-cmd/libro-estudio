@@ -45,7 +45,7 @@ main{max-width:760px;margin:0 auto;padding:14px 18px 70px}
 @media (prefers-color-scheme:dark){.tabs{background:#1B3550}.tabs button.on{background:var(--sky);color:#fff}}
 </style>
 <div class="top"><div class="top-in">
-  <button class="brand" id="goHome" aria-label="Ir al inicio">GPS<i>.</i>Prisma</button>
+  <button class="brand" id="goHome" aria-label="Ir al inicio">Libro</button>
   <div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" type="search" placeholder="Buscar en el libro: F5, flag 006…" autocomplete="off" aria-label="Buscar"></div>
 </div></div>
 <div class="crumbs" id="crumbs"></div>
@@ -183,6 +183,14 @@ body.home main{padding-top:0}
 .pill{margin-top:0}
 </style>
 <style>
+@media (max-width:640px){
+table.wide,table.wide tbody,table.wide tr,table.wide td{display:block;width:auto}
+table.wide tr:first-child{display:none}
+table.wide tr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--surf)}
+table.wide td{border:0;padding:3px 0}
+table.wide td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:600;color:var(--blue);margin-top:4px}
+}
+main [id]{scroll-margin-top:120px}
 body.lock .top,body.lock .crumbs{display:none}
 body.lock main{padding:0}
 .lockbox{position:fixed;inset:0;background:#0E2742;color:#fff;display:flex;align-items:center;overflow:hidden;z-index:50}
@@ -296,6 +304,7 @@ function getGuide(){
 function load(){
   return getGuide().then(function(g){
     D.guide=g;
+    if(g.brand)$('#goHome').innerHTML=g.brand;
     D.guide.areas.forEach(function(a){a.gestiones.forEach(function(g){g.area=a;GMAP[g.id]=g;
       var txt=g.title+' '+g.desc+' '+g.pasos.map(function(p){return p.t+' '+plain(p.html)}).join(' ');
       IDX.push({a:a,g:g,text:txt.toLowerCase(),raw:plain(txt)})})});
@@ -319,6 +328,7 @@ function route(){
   viewHome();
 }
 window.addEventListener('hashchange',route);
+document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a[href^="#"]');if(!l)return;var id=l.getAttribute('href').slice(1);if(/^(teoria|inicio|buscar)/.test(id))return;var t=document.getElementById(id);if(t){e.preventDefault();var d=t.closest('details');if(d)d.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}},true);
 function crumbs(list){
   var c=$('#crumbs');c.innerHTML='';
   list.forEach(function(x,i){
