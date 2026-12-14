@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Libro de estudio</title>
+<title>GPS Prisma</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0E2742">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Libro">
+<meta name="apple-mobile-web-app-title" content="GPS Prisma">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
 @font-face{font-family:"Newsreader";src:url("fonts/newsreader.woff2") format("woff2");font-weight:200 800;font-display:swap}
@@ -45,7 +45,7 @@ main{max-width:760px;margin:0 auto;padding:14px 18px 70px}
 @media (prefers-color-scheme:dark){.tabs{background:#1B3550}.tabs button.on{background:var(--sky);color:#fff}}
 </style>
 <div class="top"><div class="top-in">
-  <button class="brand" id="goHome" aria-label="Ir al inicio">Libro</button>
+  <button class="brand" id="goHome" aria-label="Ir al inicio">GPS<i>.</i>Prisma</button>
   <div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" type="search" placeholder="Buscar en el libro: F5, flag 006…" autocomplete="off" aria-label="Buscar"></div>
 </div></div>
 <div class="crumbs" id="crumbs"></div>
@@ -288,7 +288,7 @@ function decryptWith(key,enc){return crypto.subtle.decrypt({name:'AES-GCM',iv:b6
 function askPass(enc){
   document.body.classList.add('lock');
   return new Promise(function(resolve){
-    $('#app').innerHTML='<div class="lockbox"><svg class="rings" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="52" opacity=".5"/><circle cx="150" cy="150" r="88" opacity=".35"/><circle cx="150" cy="150" r="124" opacity=".22"/><circle cx="150" cy="150" r="146" opacity=".12"/></svg><div class="dot"></div><div class="ltx"><h1>Libro de estudio</h1><p>Escribí tu clave para abrirlo. Solo hace falta la primera vez en este dispositivo.</p>'+
+    $('#app').innerHTML='<div class="lockbox"><svg class="rings" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="52" opacity=".5"/><circle cx="150" cy="150" r="88" opacity=".35"/><circle cx="150" cy="150" r="124" opacity=".22"/><circle cx="150" cy="150" r="146" opacity=".12"/></svg><div class="dot"></div><div class="ltx"><h1>GPS Prisma</h1><p>Escribí tu clave para abrirlo. Solo hace falta la primera vez en este dispositivo.</p>'+
      '<form id="lf"><input id="lp" type="password" autocomplete="current-password" placeholder="Clave" aria-label="Clave" autofocus><button class="btn" type="submit">Abrir</button></form><div class="lerr" id="le" role="alert"></div></div></div>';
     $('#lf').onsubmit=function(e){e.preventDefault();var v=$('#lp').value.trim();if(!v)return;$('#le').textContent='Abriendo…';
       deriveKey(v,enc).then(function(k){return decryptWith(k,enc).then(function(g){return idbSet('key',k).then(function(){document.body.classList.remove('lock');resolve(g)})})}).catch(function(){$('#le').textContent='Esa clave no abre el libro. Revisala y probá de nuevo.'})};
