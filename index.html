@@ -24,6 +24,17 @@ body{margin:0;font:17px/1.62 var(--sans);background:var(--paper);color:var(--ink
 button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.fic{font-size:16.5px;line-height:1.6}.fic p{margin:0 0 10px}.fic ul,.fic ol{padding-left:22px;margin:6px 0 12px}.fic li{margin:5px 0}
+.fic .r{color:#B3261E;font-weight:600}.fic a{word-break:break-word}.fic img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);margin:6px 0;display:block}
+.fic .tw{overflow-x:auto;margin:10px 0;-webkit-overflow-scrolling:touch}.fic table{display:table;min-width:100%;font-size:14.5px;margin:0}
+.fic td,.fic th{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}.fic th{background:var(--mist)}
+.fic .nolk{color:var(--mut)}.fic .adj{color:var(--mut);font-size:14px}.fic .adj::after{content:" (adjunto en el GPS)"}
+.fic h1,.fic h2,.fic h3{font-family:var(--serif)}
+.lgrp{border-bottom:1px solid var(--line)}.lgrp>summary{list-style:none;cursor:pointer;padding:16px 2px;font:600 20px/1.2 var(--serif);display:flex;justify-content:space-between;align-items:center}
+.lgrp>summary::-webkit-details-marker{display:none}.lgrp>summary i{font:500 14px var(--sans);font-style:normal;color:var(--mut)}
+.lgrp[open]>summary{color:var(--blue)}.lbox{margin:6px 0 14px}.lbox input{width:100%;padding:11px 12px 11px 34px;border:1px solid var(--line);border-radius:999px;background:var(--surf);color:var(--ink);font:inherit;font-size:15px}
+.mgrp{font:600 13px/1 var(--sans);color:var(--mut);margin:16px 0 4px;letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -284,7 +295,8 @@ function idbGet(k){return idb().then(function(db){return new Promise(function(re
 function idbSet(k,v){return idb().then(function(db){return new Promise(function(res){var t=db.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=function(){res()};t.onerror=function(){res()}})}).catch(function(){})}
 function b64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 function deriveKey(pass,enc){return crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']).then(function(m){return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(enc.s),iterations:enc.n,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt'])})}
-function decryptWith(key,enc){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64(enc.i)},key,b64(enc.c)).then(function(buf){return JSON.parse(new TextDecoder().decode(buf))})}
+function gunzip(buf){return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+function decryptWith(key,enc){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64(enc.i)},key,b64(enc.c)).then(function(buf){return enc.z?gunzip(buf):buf}).then(function(buf){return JSON.parse(new TextDecoder().decode(buf))})}
 function askPass(enc){
   document.body.classList.add('lock');
   return new Promise(function(resolve){
@@ -303,7 +315,9 @@ function getGuide(){
         return askPass(enc)})})})}
 function load(){
   return getGuide().then(function(g){
-    D.guide=g;
+    D.guide=g;D.lib=g.lib||{};D.img=g.img||{};
+    LIB.length=0;Object.keys(D.lib).forEach(function(id){var f=D.lib[id];LIB.push({id:id,f:f,tl:(f.t+' '+f.c+' '+f.s).toLowerCase(),text:null})});
+    LIB.sort(function(a,b){return a.f.t.localeCompare(b.f.t,'es')});
     if(g.brand)$('#goHome').innerHTML=g.brand;
     D.guide.areas.forEach(function(a){a.gestiones.forEach(function(g){g.area=a;GMAP[g.id]=g;
       var txt=g.title+' '+g.desc+' '+g.pasos.map(function(p){return p.t+' '+plain(p.html)}).join(' ');
@@ -317,6 +331,8 @@ function route(){
   var q=$('#q').value.trim();
   if(h==='buscar'&&q.length>1)return viewSearch(q);
   if(h==='inicio'||h==='')return viewHome();
+  if(h==='biblioteca')return viewLib();
+  if(h.indexOf('ficha-')===0)return viewFicha(h.slice(6));
   if(h.indexOf('teoria-')===0){
     var rest=h.slice(7),a=null;
     D.guide.areas.forEach(function(x){if(rest===x.id||rest.indexOf(x.id+'-')===0)a=x});
@@ -328,7 +344,7 @@ function route(){
   viewHome();
 }
 window.addEventListener('hashchange',route);
-document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a[href^="#"]');if(!l)return;var id=l.getAttribute('href').slice(1);if(/^(teoria|inicio|buscar)/.test(id))return;var t=document.getElementById(id);if(t){e.preventDefault();var d=t.closest('details');if(d)d.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}},true);
+document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a[href^="#"]');if(!l)return;var id=l.getAttribute('href').slice(1);if(/^(teoria|inicio|buscar|ficha|biblioteca)/.test(id))return;var t=document.getElementById(id);if(t){e.preventDefault();var d=t.closest('details');if(d)d.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}},true);
 function crumbs(list){
   var c=$('#crumbs');c.innerHTML='';
   list.forEach(function(x,i){
@@ -349,12 +365,14 @@ function viewHome(){
     var m=AREA[a.id]||AREA.credito,n=a.gestiones.filter(function(g){return dn[g.id]}).length;
     if(a.id==='consulta'){pill='<button class="pill" data-a="consulta">'+svg('list')+'<b>Consulta rápida</b><span>tablas y atajos</span></button>';return}
     h+=cover(m[0],m[1],a.gestiones.length+' '+m[2]+(n?' · '+n+' estudiadas':''),a.title,CARD[a.id]||a.desc,'data-a="'+a.id+'"')});
+  pill+='<button class="pill" data-lib="1" style="margin-top:10px">'+svg('list')+'<b>Biblioteca de fichas</b><span>'+Object.keys(D.lib).length+' fichas completas del GPS</span></button>';
   document.body.classList.add('home');
   var rings='<svg class="rings" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="52" opacity=".5"/><circle cx="150" cy="150" r="88" opacity=".35"/><circle cx="150" cy="150" r="124" opacity=".22"/><circle cx="150" cy="150" r="146" opacity=".12"/></svg>';
   $('#app').innerHTML='<div class="hero2">'+rings+'<div class="dot"></div><div class="eb">Tu libro de estudio</div><h1>¿Qué querés estudiar?</h1><p>Cada gestión, de principio a fin.</p></div>'+
    '<div class="stack2">'+h+pill+'</div>'+
    '<div class="meter"><span>'+nd+' de '+T+' gestiones estudiadas</span><div class="tr"><i style="width:'+Math.round(nd/T*100)+'%"></i></div></div>';
   document.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){nav('teoria-'+b.dataset.a)}});
+  document.querySelectorAll('[data-lib]').forEach(function(b){b.onclick=function(){nav('biblioteca')}});
 }
 function viewArea(a){
   crumbs([['Inicio','inicio'],[a.title]]);setTab('teoria');
@@ -393,17 +411,54 @@ function viewGestion(a,g){
   if(i>0)$('#pv').onclick=function(){nav('teoria-'+a.id+'-'+a.gestiones[i-1].id)};
   if(i<a.gestiones.length-1)$('#nx').onclick=function(){nav('teoria-'+a.id+'-'+a.gestiones[i+1].id)};
 }
+
+var LIB=[];
+function fixImgs(root){(root||document).querySelectorAll('img[data-s]').forEach(function(i){var p=i.getAttribute('data-s');try{p=decodeURIComponent(p)}catch(e){}var src=D.img&&D.img[p];if(src){i.src=src;i.loading='lazy';i.removeAttribute('data-s');i.onclick=function(){i.classList.toggle('big')}}else i.remove()})}
+function viewLib(){
+  crumbs([['Inicio','inicio'],['Biblioteca']]);setTab('');
+  var h='<h1 class="h">Biblioteca de fichas</h1><p class="sub">Todas las fichas del GPS, completas, con sus links entre sí. Para buscar por contenido usá el buscador de arriba.</p>'+
+   '<div class="sbox lbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="lq" type="search" placeholder="Filtrar fichas por título" autocomplete="off"></div><div id="ll"></div>';
+  $('#app').innerHTML=h;
+  function paint(q){
+    var ql=(q||'').toLowerCase().trim(),g={};
+    LIB.forEach(function(x){if(ql&&x.tl.indexOf(ql)<0)return;var k=x.f.c;(g[k]=g[k]||{});var s=x.f.s||'';(g[k][s]=g[k][s]||[]).push(x)});
+    var out='',n=0;
+    Object.keys(g).sort(function(a,b){return a.localeCompare(b,'es')}).forEach(function(c){
+      var cnt=0,body='';
+      Object.keys(g[c]).sort(function(a,b){return a.localeCompare(b,'es')}).forEach(function(s){
+        if(s)body+='<div class="mgrp">'+s+'</div>';
+        body+='<div class="rows">'+g[c][s].map(function(x){cnt++;return '<button class="row" data-h="ficha-'+x.id+'"><b>'+x.f.t+'</b></button>'}).join('')+'</div>'});
+      n+=cnt;out+='<details class="lgrp"'+(ql?' open':'')+'><summary>'+c+' <i>'+cnt+'</i></summary>'+body+'</details>'});
+    if(!n)out='<div class="card">No hay fichas con ese título.</div>';
+    $('#ll').innerHTML=out;
+    document.querySelectorAll('#ll .row').forEach(function(b){b.onclick=function(){nav(b.dataset.h)}});
+  }
+  paint('');$('#lq').addEventListener('input',function(){paint(this.value)});
+}
+function viewFicha(id){
+  var f=D.lib[id];if(!f)return viewLib();
+  crumbs([['Inicio','inicio'],['Biblioteca','biblioteca'],[f.t.length>46?f.t.slice(0,44)+'…':f.t]]);setTab('');
+  var h='<div class="gh"><span class="tag c">'+f.c+(f.s?' · '+f.s:'')+'</span><h1>'+f.t+'</h1><p>Ficha del GPS'+(f.m?' · publicada '+f.m:'')+'</p></div><div class="fic">'+f.h+'</div>';
+  h+='<div class="actions"><button class="btn" id="bk">Volver</button></div>';
+  if(D.guide.base)h+='<p class="hint">Original en el GPS (tenelo abierto): <a href="'+D.guide.base+id+'" target="_blank" rel="noopener">#'+id+'</a></p>';
+  $('#app').innerHTML=h;fixImgs($('#app'));
+  $('#bk').onclick=function(){history.length>1?history.back():nav('biblioteca')};
+}
 $('#q').addEventListener('input',function(){var q=this.value.trim();if(q.length>1){if(location.hash==='#buscar')route();else nav('buscar')}else if(location.hash==='#buscar'){nav('inicio')}});
 $('#goHome').onclick=function(){$('#q').value='';nav('inicio')};
 function viewSearch(q){
   crumbs([['Inicio','inicio'],['Búsqueda']]);setTab('');
   var ql=q.toLowerCase(),res=IDX.filter(function(x){return x.text.indexOf(ql)>-1});
-  var h='<h1 class="h">'+res.length+' resultado'+(res.length===1?'':'s')+' para "'+q.replace(/</g,'&lt;')+'"</h1><div class="rows">';
+  var lres=LIB.filter(function(x){if(x.text===null)x.text=plain(x.f.h).toLowerCase();return x.tl.indexOf(ql)>-1||x.text.indexOf(ql)>-1});
+  lres.sort(function(a,b){return (b.tl.indexOf(ql)>-1)-(a.tl.indexOf(ql)>-1)});
+  var h='<h1 class="h">'+(res.length+lres.length)+' resultado'+(res.length+lres.length===1?'':'s')+' para "'+q.replace(/</g,'&lt;')+'"</h1><div class="rows">';
   res.forEach(function(x){
     var p=x.raw.toLowerCase().indexOf(ql),from=Math.max(0,p-60),sn=p>-1?x.raw.slice(from,p+120):x.raw.slice(0,160);
     sn=sn.replace(/</g,'&lt;').replace(new RegExp('('+esc(q.replace(/</g,'&lt;'))+')','gi'),'<mark>$1</mark>');
     h+='<button class="row" data-h="teoria-'+x.a.id+'-'+x.g.id+'"><b>'+x.g.title+'</b><span>'+x.a.title+'</span><div class="snip">…'+sn+'…</div></button>'});
-  if(!res.length)h+='<div class="card">No encontré nada. Puede que ese tema todavía no esté cargado.</div>';
+  lres.slice(0,60).forEach(function(x){var t=x.text||plain(x.f.h).toLowerCase(),p=t.indexOf(ql),raw=plain(x.f.h),from=Math.max(0,p-60),sn=p>-1?raw.slice(from,p+120):raw.slice(0,140);sn=sn.replace(/</g,'&lt;').replace(new RegExp('('+esc(q.replace(/</g,'&lt;'))+')','gi'),'<mark>$1</mark>');h+='<button class="row" data-h="ficha-'+x.id+'"><b>'+x.f.t+'</b><span>Ficha del GPS · '+x.f.c+'</span><div class="snip">…'+sn+'…</div></button>'});
+  if(lres.length>60)h+='<p class="hint">Mostrando 60 de '+lres.length+' fichas. Escribí algo más específico para acotar.</p>';
+  if(!res.length&&!lres.length)h+='<div class="card">No encontré nada con esas palabras.</div>';
   h+='</div>';$('#app').innerHTML=h;
   document.querySelectorAll('.row').forEach(function(b){b.onclick=function(){nav(b.dataset.h)}});
 }
