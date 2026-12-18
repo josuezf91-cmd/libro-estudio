@@ -47,15 +47,14 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 .trow b{display:block;font:600 18px/1.2 var(--serif)}.trow small{display:block;color:var(--mut);font-size:13.5px;line-height:1.35;margin-top:2px}
 .trow .n{margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap}
 
-.gl{display:flex;gap:16px;align-items:center;width:100%;border:0;background:none;padding:18px 2px;text-align:left;color:var(--ink)}
-.gl.r{flex-direction:row-reverse;text-align:right}
-.gl .gi{flex:none;width:64px;height:64px;display:grid;place-items:center;background:var(--t);color:var(--c)}
-.gl .gi svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.gl .gx b{display:block;font:520 21px/1.18 var(--serif);letter-spacing:-.005em;font-variation-settings:'SOFT' 100,'opsz' 48}
-.gl .gx small{display:block;margin-top:5px;color:var(--mut);font-size:14px;line-height:1.35}
-.gl.lead1 .gi{width:78px;height:78px}.gl.lead1 .gi svg{width:38px;height:38px}.gl.lead1 .gx b{font-size:25px}
+.gl{display:flex;gap:14px;align-items:center;width:100%;border:0;background:none;padding:13px 0;text-align:left;color:var(--ink)}
+.gl+.gl{border-top:1px solid #E3ECF5}
+.gl .gi{flex:none;width:50px;height:50px;display:grid;place-items:center;background:var(--t);color:var(--c)}
+.gl .gi svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.gl .gx{min-width:0}.gl .gx b{display:block;font:500 19px/1.2 var(--serif);font-variation-settings:'SOFT' 100,'opsz' 36}
+.gl .gx small{display:block;margin-top:3px;color:var(--mut);font-size:13.5px;line-height:1.35}
 .gl.s0 .gi{border-radius:58% 42% 55% 45%/50% 58% 42% 50%}.gl.s1 .gi{border-radius:42% 58% 46% 54%/56% 44% 56% 44%}.gl.s2 .gi{border-radius:50% 50% 40% 60%/46% 54% 46% 54%}
-.glist{margin-top:6px}
+.glist{margin-top:4px}
 .grow{display:block;width:100%;border:0;background:var(--surf);border-radius:18px;padding:14px 16px;text-align:left;box-shadow:0 1px 0 var(--line);margin:0 0 9px}.grow.gl{background:none;box-shadow:none;border-radius:0;margin:0;padding:18px 2px;display:flex}
 .grow b{display:flex;gap:8px;align-items:center;font:600 17px/1.25 var(--serif)}.grow small{display:block;color:var(--mut);font-size:14px;line-height:1.4;margin-top:3px}
 .grow .ck{color:var(--ok);font-size:14px}
@@ -464,11 +463,12 @@ function viewTema(a,i){
   $('#app').innerHTML=h;
   document.querySelectorAll('.grow').forEach(function(b){b.onclick=function(){goG(a.id,b.dataset.g)}});
 }
+var GDESC={'m-reclamos':'No reconoce un consumo o cuestiona un cobro.','m-compras':'Compra rechazada, aviso de compra o viaje.','c-s2s':'Qué productos ofrecer en la campaña.','c-chat':'Chats del bot: Mis Tarjetas y bancos.','c-denuncia':'Robo, extravío o bloqueo preventivo.'};
 var GCOL={'c-denuncia':'#D6453D','m-reclamos':'#E07B0A','m-da':'#0E9F8E','m-tarjeta':'#1559C7','m-claves':'#7A4FD6','m-compras':'#2E9E4F','m-cuenta':'#B8860B','m-tipos':'#D63F8C','c-s2s':'#0891B2','c-chat':'#6D5BD0','d-denuncia':'#D6453D','d-reclamos':'#E07B0A','d-referidas':'#2E9E4F','d-consultas':'#1559C7'};
 function viewArea(a){
   crumbs([['Inicio','inicio'],[a.title]]);setTab('teoria');
   var h='<h1 class="h">'+a.title+'</h1><p class="sub">'+(a.id==='consulta'?'Tablas para verificar un dato en el momento.':'Tocá lo que te piden en la línea.')+'</p>';
-  h+='<div class="glist">';vis(a).forEach(function(g,i){var m=META[g.id]||['',''],k=GCOL[g.id]||(a.id==='debito'?'#0E7C73':'#1559C7');h+='<button class="grow gl s'+(i%3)+(i%2?' r':'')+(i===0?' lead1':'')+'" data-g="'+g.id+'" style="--c:'+k+';--t:'+k+'1F"><span class="gi">'+svg(m[1]||'card')+'</span><span class="gx"><b>'+g.title+'</b><small>'+g.desc+'</small></span></button>'});h+='</div>';
+  h+='<div class="glist">';vis(a).forEach(function(g,i){var m=META[g.id]||['',''],k=GCOL[g.id]||(a.id==='debito'?'#0E7C73':'#1559C7');h+='<button class="grow gl s'+(i%3)+(i%2?' r':'')+(i===0?' lead1':'')+'" data-g="'+g.id+'" style="--c:'+k+';--t:'+k+'1F"><span class="gi">'+svg(m[1]||'card')+'</span><span class="gx"><b>'+(m[0]||g.title)+'</b><small>'+(GDESC[g.id]||g.desc)+'</small></span></button>'});h+='</div>';
   $('#app').innerHTML=h;
   document.querySelectorAll('.grow').forEach(function(b){b.onclick=function(){goG(a.id,b.dataset.g)}});
 }
