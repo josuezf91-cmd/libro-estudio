@@ -35,6 +35,24 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:var(--blue)}
 .lgrp>summary::-webkit-details-marker{display:none}.lgrp>summary i{font:500 14px var(--sans);font-style:normal;color:var(--mut)}
 .lgrp[open]>summary{color:var(--blue)}.lbox{margin:6px 0 14px}.lbox input{width:100%;padding:11px 12px 11px 34px;border:1px solid var(--line);border-radius:999px;background:var(--surf);color:var(--ink);font:inherit;font-size:15px}
 .mgrp{font:600 13px/1 var(--sans);color:var(--mut);margin:16px 0 4px;letter-spacing:.02em}
+
+.fr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:var(--surf);border-radius:18px;padding:15px 18px;font:500 16.5px/1.25 var(--sans);text-align:left;color:var(--ink);box-shadow:0 1px 0 var(--line),0 6px 16px rgba(8,30,58,.06)}
+.fr svg{width:18px;height:18px;stroke:var(--blue);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.frs{display:flex;flex-direction:column;gap:9px}
+.sec2{font:600 22px/1.2 var(--serif);margin:22px 0 10px}
+.trow{display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--surf);border-radius:20px;padding:14px 16px;text-align:left;box-shadow:0 1px 0 var(--line),0 6px 16px rgba(8,30,58,.06);margin:0 0 10px}
+.trow .tic{width:46px;height:46px;border-radius:50%;background:var(--tc);display:grid;place-items:center;flex:none}
+.trow .tic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.trow b{display:block;font:600 18px/1.2 var(--serif)}.trow small{display:block;color:var(--mut);font-size:13.5px;line-height:1.35;margin-top:2px}
+.trow .n{margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap}
+.grow{display:block;width:100%;border:0;background:var(--surf);border-radius:18px;padding:14px 16px;text-align:left;box-shadow:0 1px 0 var(--line);margin:0 0 9px}
+.grow b{display:flex;gap:8px;align-items:center;font:600 17px/1.25 var(--serif)}.grow small{display:block;color:var(--mut);font-size:14px;line-height:1.4;margin-top:3px}
+.grow .ck{color:var(--ok);font-size:14px}
+.sib{display:flex;gap:8px;overflow-x:auto;margin:14px -18px 4px;padding:0 18px 6px;scrollbar-width:none}.sib::-webkit-scrollbar{display:none}
+.sib button{flex:none;border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:7px 14px;font-size:14px;white-space:nowrap}
+.sib button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fav{border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:9px 16px;font-size:15px}
+.fav.on{background:#FFF5D6;border-color:#E8C874}
 </style>
 </head>
 <body>
@@ -284,6 +302,38 @@ var META={
 'r-ip-matriz':['Matriz de IP','table'],'r-ip-isla':['IP Isla de Marcas','table'],'r-destinos':['Destinos por banco','route'],'r-tipif':['Tipificación','tag'],'r-host':['Atajos de Host','keyb']};
 var AREA={llamada:['#27507D','phone','temas'],credito:['#1559C7','card','gestiones'],debito:['#0E7C73','bank','gestiones'],consulta:['#9ED3F3','list','tablas']};
 var CARD={llamada:'Cómo es una llamada de principio a fin.',credito:'Denuncias, reposición, compras, claves.',debito:'Denuncia, reclamos y compras rechazadas.'};
+
+var TEMAS=[
+ ['Denuncias y bloqueos','shield','#B4432A','Robo, extravío, fraude, falla de IP y billeteras',['c-denuncia','c-desconoce','c-ipnook','c-wallets']],
+ ['Reclamos de consumos','scale','#1559C7','Cargos cuestionados, ADM, partidas y adelantos',['c-cargo','c-isla','c-adm','c-partidas','c-adelantos']],
+ ['Débito automático','cal','#0E7C73','Stop debit, altas, bajas y desconocimientos',['c-da-baja','c-da-alta','c-da-desconoce','c-da-mc']],
+ ['Tarjeta física','repeat','#27507D','Reposición, tarjeta no recibida y habilitación',['c-repo','c-repo-norecibida','c-repo-especial','c-habil']],
+ ['Claves y Mis Tarjetas','key','#6A4BB0','PIN, clave única y el sitio',['c-pin','c-clave-unica','c-mistarjetas']],
+ ['Compras y viajes','plane','#C06A12','Compras rechazadas, aviso de viaje, exterior y asistencia',['c-referidas','c-viaje','c-exterior','c-assist']],
+ ['Cuenta y dinero','dollar','#15803D','Estado, saldo, límites, pagos y financiación',['c-estados','c-saldos','c-limites','c-pagos','c-plan']],
+ ['Tipos de tarjeta y segmentos','layers','#1559C7','Categorías, Up Scale, Infinite, Platinum y Commercial',['c-tipos','c-upscale','c-infinite','c-platinum','c-commercial']],
+ ['Productos y canales especiales','gift','#0E2742','Service to Sales, regalo, Mi Carrefour y chat bot',['c-s2s','c-regalo','c-carrefour','c-chat']]
+];
+var FRASES=[
+ ['Perdí o me robaron la tarjeta',[['credito','c-denuncia','Tarjeta de crédito'],['debito','d-denuncia','Tarjeta de débito'],['credito','c-wallets','Me robaron el celular (Apple/Google Pay)']]],
+ ['No reconozco un consumo',[['credito','c-desconoce','Crédito: desconoce consumos'],['debito','d-reclamos','Débito: desconoce o cuestiona'],['credito','c-da-desconoce','Es un débito automático']]],
+ ['Quiero reclamar una compra o un cobro',[['credito','c-cargo','Cargo cuestionado y duplicados'],['credito','c-adm','Reclamo en ADM'],['credito','c-partidas','Aplicar partidas pendientes'],['credito','c-isla','Derivar a la Isla']]],
+ ['No me deja comprar',[['credito','c-referidas','Compra rechazada y denegaciones'],['credito','c-estados','Estado de la tarjeta'],['credito','c-limites','No tiene disponible'],['debito','d-referidas','Débito rechazado']]],
+ ['Cuánto debo y cuándo vence',[['credito','c-saldos','Saldo, pago mínimo y vencimiento'],['credito','c-pagos','Pagos y resumen de cuenta']]],
+ ['Pagué y no se ve el pago',[['credito','c-pagos','Pagos y resumen de cuenta'],['credito','c-partidas','Partidas pendientes']]],
+ ['Quiere pagar en cuotas o financiar',[['credito','c-plan','Plan de Financiación'],['credito','c-adelantos','Adelantos en efectivo']]],
+ ['Viaja o está en el exterior',[['credito','c-viaje','Aviso de viaje'],['credito','c-exterior','Exterior: llamadas, consumos e impuestos'],['credito','c-assist','Asistencia en viaje']]],
+ ['No le llegó la tarjeta o la quiere activar',[['credito','c-habil','Habilitar la tarjeta'],['credito','c-repo-norecibida','Reposición no recibida'],['credito','c-repo','Reposición: destinos y plazos']]],
+ ['Clave PIN, clave única o Mis Tarjetas',[['credito','c-pin','Clave PIN'],['credito','c-clave-unica','Clave Única Telefónica'],['credito','c-mistarjetas','Mis Tarjetas']]],
+ ['Débito automático o pago recurrente',[['credito','c-da-baja','Stop debit y baja'],['credito','c-da-alta','Alta o baja no procesada'],['credito','c-da-desconoce','Desconoce un débito'],['credito','c-da-mc','Débitos en Mastercard']]],
+ ['Quiere ver o aumentar su límite',[['credito','c-limites','Límites y disponibles']]],
+ ['Falló la identificación (IP)',[['credito','c-ipnook','Flags 004/006 y desbloqueo'],['llamada','l-ip','Cómo funciona la IP']]],
+ ['Apple Pay, Google Pay o chat',[['credito','c-wallets','Apple Pay y Google Pay'],['credito','c-chat','Chat bot y canales']]],
+ ['Cliente Infinite, Up Scale o Platinum',[['credito','c-infinite','Visa Infinite Private'],['credito','c-upscale','Up Scale'],['credito','c-platinum','Platinum']]]
+];
+function favs(){try{return JSON.parse(store('gps_fav')||'{}')}catch(e){return {}}}
+function temaOf(id){for(var i=0;i<TEMAS.length;i++)if(TEMAS[i][4].indexOf(id)>=0)return i;return -1}
+function goG(ar,gid){nav('teoria-'+ar+'-'+gid)}
 function short(g){return (META[g.id]||[g.title])[0]}
 var IC0={
  tree:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5H5v5M12 11.5h7v5"/></svg>',
@@ -332,19 +382,22 @@ function route(){
   if(h==='buscar'&&q.length>1)return viewSearch(q);
   if(h==='inicio'||h==='')return viewHome();
   if(h==='biblioteca')return viewLib();
+  if(h.indexOf('frase-')===0)return viewFrase(+h.slice(6));
   if(h.indexOf('ficha-')===0)return viewFicha(h.slice(6));
   if(h.indexOf('teoria-')===0){
     var rest=h.slice(7),a=null;
     D.guide.areas.forEach(function(x){if(rest===x.id||rest.indexOf(x.id+'-')===0)a=x});
     if(!a)return viewHome();
     if(rest===a.id)return viewArea(a);
-    var g=GMAP[rest.slice(a.id.length+1)];
+    var sub=rest.slice(a.id.length+1);
+    if(/^t-\d+$/.test(sub))return viewTema(a,+sub.slice(2));
+    var g=GMAP[sub];
     return g?viewGestion(a,g):viewArea(a);
   }
   viewHome();
 }
 window.addEventListener('hashchange',route);
-document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a[href^="#"]');if(!l)return;var id=l.getAttribute('href').slice(1);if(/^(teoria|inicio|buscar|ficha|biblioteca)/.test(id))return;var t=document.getElementById(id);if(t){e.preventDefault();var d=t.closest('details');if(d)d.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}},true);
+document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('a[href^="#"]');if(!l)return;var id=l.getAttribute('href').slice(1);if(/^(teoria|inicio|buscar|ficha|biblioteca|frase)/.test(id))return;var t=document.getElementById(id);if(t){e.preventDefault();var d=t.closest('details');if(d)d.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})}},true);
 function crumbs(list){
   var c=$('#crumbs');c.innerHTML='';
   list.forEach(function(x,i){
@@ -359,7 +412,7 @@ document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function
 function cover(c,ic,cnt,t,p,attr){return '<button class="cover" style="--c:'+c+'" '+attr+'><span class="blob">'+svg(ic)+'</span><span class="cnt">'+cnt+'</span><h2>'+t+'</h2><p>'+p+'</p></button>'}
 function viewHome(){
   crumbs([]);
-  var dn=done(),nd=Object.keys(dn).filter(function(k){return GMAP[k]}).length,T=total();
+  var dn=done(),nd=Object.keys(dn).filter(function(k){return GMAP[k]}).length,T=total(),fv=favs();
   var h='',pill='';
   D.guide.areas.forEach(function(a){
     var m=AREA[a.id]||AREA.credito,n=a.gestiones.filter(function(g){return dn[g.id]}).length;
@@ -368,14 +421,43 @@ function viewHome(){
   pill+='<button class="pill" data-lib="1" style="margin-top:10px">'+svg('list')+'<b>Biblioteca de fichas</b><span>'+Object.keys(D.lib).length+' fichas completas del GPS</span></button>';
   document.body.classList.add('home');
   var rings='<svg class="rings" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="52" opacity=".5"/><circle cx="150" cy="150" r="88" opacity=".35"/><circle cx="150" cy="150" r="124" opacity=".22"/><circle cx="150" cy="150" r="146" opacity=".12"/></svg>';
-  $('#app').innerHTML='<div class="hero2">'+rings+'<div class="dot"></div><div class="eb">Tu libro de estudio</div><h1>¿Qué querés estudiar?</h1><p>Cada gestión, de principio a fin.</p></div>'+
-   '<div class="stack2">'+h+pill+'</div>'+
+  var chev='<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+  var fr='<div class="frs">'+FRASES.map(function(f,i){return '<button class="fr" data-f="'+i+'"><span>'+f[0]+'</span>'+chev+'</button>'}).join('')+'</div>';
+  var fk=Object.keys(fv).filter(function(k){return GMAP[k]}),fh='';
+  if(fk.length)fh='<div class="sec2">Mis favoritas</div><div class="frs">'+fk.map(function(k){return '<button class="fr" data-fg="'+k+'"><span>'+(GMAP[k].title)+'</span>'+chev+'</button>'}).join('')+'</div>';
+  $('#app').innerHTML='<div class="hero2">'+rings+'<div class="dot"></div><div class="eb">Tu libro de estudio</div><h1>¿Qué te dice el cliente?</h1><p>Elegí la frase y te llevo a la gestión.</p></div>'+
+   '<div class="stack2" style="gap:0">'+'<div class="sec2" style="margin-top:6px">Lo que dice el cliente</div>'+fr+fh+'<div class="sec2">Por tema</div><div class="stack2" style="margin-top:0">'+h+pill+'</div></div>'+
    '<div class="meter"><span>'+nd+' de '+T+' gestiones estudiadas</span><div class="tr"><i style="width:'+Math.round(nd/T*100)+'%"></i></div></div>';
   document.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){nav('teoria-'+b.dataset.a)}});
   document.querySelectorAll('[data-lib]').forEach(function(b){b.onclick=function(){nav('biblioteca')}});
+  document.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){var f=FRASES[+b.dataset.f];if(f[1].length===1)goG(f[1][0][0],f[1][0][1]);else nav('frase-'+b.dataset.f)}});
+  document.querySelectorAll('[data-fg]').forEach(function(b){b.onclick=function(){goG(GMAP[b.dataset.fg].area.id,b.dataset.fg)}});
+}
+function viewFrase(i){
+  var f=FRASES[i];if(!f)return viewHome();
+  crumbs([['Inicio','inicio'],[f[0]]]);setTab('teoria');
+  var dn=done(),h='<h1 class="h">'+f[0]+'</h1><p class="sub">Según lo que pase, es una de estas gestiones.</p>';
+  f[1].forEach(function(o){var g=GMAP[o[1]];if(!g)return;h+='<button class="grow" data-a="'+o[0]+'" data-g="'+o[1]+'"><b>'+o[2]+(dn[g.id]?' <span class="ck">✓</span>':'')+'</b><small>'+g.desc+'</small></button>'});
+  $('#app').innerHTML=h;
+  document.querySelectorAll('.grow').forEach(function(b){b.onclick=function(){goG(b.dataset.a,b.dataset.g)}});
+}
+function viewTema(a,i){
+  var t=TEMAS[i];if(!t)return viewArea(a);
+  crumbs([['Inicio','inicio'],[a.title,'teoria-'+a.id],[t[0]]]);setTab('teoria');
+  var dn=done(),h='<h1 class="h">'+t[0]+'</h1><p class="sub">'+t[3]+'</p>';
+  t[4].forEach(function(id){var g=GMAP[id];if(!g)return;h+='<button class="grow" data-g="'+id+'"><b>'+g.title+(dn[id]?' <span class="ck">✓</span>':'')+'</b><small>'+g.desc+'</small></button>'});
+  $('#app').innerHTML=h;
+  document.querySelectorAll('.grow').forEach(function(b){b.onclick=function(){goG(a.id,b.dataset.g)}});
 }
 function viewArea(a){
   crumbs([['Inicio','inicio'],[a.title]]);setTab('teoria');
+  if(a.id==='credito'){
+    var dn0=done(),h0='<h1 class="h">'+a.title+'</h1><p class="sub">Elegí el tema.</p>';
+    TEMAS.forEach(function(t,i){var n=t[4].filter(function(k){return dn0[k]}).length;h0+='<button class="trow" data-t="'+i+'" style="--tc:'+t[2]+'"><span class="tic">'+svg(t[1])+'</span><span><b>'+t[0]+'</b><small>'+t[3]+'</small></span><span class="n">'+(n?n+'/':'')+t[4].length+'</span></button>'});
+    $('#app').innerHTML=h0;
+    document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){nav('teoria-'+a.id+'-t-'+b.dataset.t)}});
+    return;
+  }
   var dn=done(),m=AREA[a.id]||AREA.credito,col=a.id==='consulta'?'var(--blue)':m[0];
   var h='<h1 class="h">'+a.title+'</h1><p class="sub">'+(a.id==='consulta'?'Tablas para verificar un dato en el momento.':'Tocá el caso que tenés en la línea.')+'</p>',cur=null,open=false;
   a.gestiones.forEach(function(g){
@@ -391,15 +473,17 @@ function viewArea(a){
 }
 function viewGestion(a,g){
   store('gps_last',a.id+'|'+g.id);setTab('teoria');
-  crumbs([['Inicio','inicio'],[a.title,'teoria-'+a.id]]);
-  var dn=done(),i=a.gestiones.indexOf(g);
+  var ti=a.id==='credito'?temaOf(g.id):-1;
+  crumbs(ti>=0?[['Inicio','inicio'],[a.title,'teoria-'+a.id],[TEMAS[ti][0],'teoria-'+a.id+'-t-'+ti]]:[['Inicio','inicio'],[a.title,'teoria-'+a.id]]);
+  var dn=done(),i=a.gestiones.indexOf(g),fv=favs();
   function nm(t){return t.replace(/^\d+\s*·\s*/,'')}
   var h='<div class="gh">'+tags(g.tags)+'<h1>'+g.title+'</h1><p>'+g.desc+'</p></div>';
+  if(ti>=0)h+='<div class="sib">'+TEMAS[ti][4].map(function(id){var x=GMAP[id];return x?'<button data-sg="'+id+'"'+(id===g.id?' class="on"':'')+'>'+short(x)+'</button>':''}).join('')+'</div>';
   h+='<div class="strip" id="chips">'+g.pasos.map(function(p,k){return '<button data-k="'+k+'">'+(k+1)+'. '+nm(p.t)+'</button>'}).join('')+'</div>';
   h+='<div class="thread">';
   g.pasos.forEach(function(p,k){h+='<section class="stp" id="s'+k+'"><h2>'+nm(p.t)+'</h2>'+p.html+'</section>'});
   h+='</div>';
-  h+='<div class="actions"><button class="btn'+(dn[g.id]?' done':'')+'" id="dn">'+(dn[g.id]?'✓ Estudiada':'Marcar como estudiada')+'</button>'+'</div>';
+  h+='<div class="actions"><button class="btn'+(dn[g.id]?' done':'')+'" id="dn">'+(dn[g.id]?'✓ Estudiada':'Marcar como estudiada')+'</button> <button class="fav'+(fv[g.id]?' on':'')+'" id="fv">'+(fv[g.id]?'★ Favorita':'☆ Favorita')+'</button></div>';
   if(g.gps&&g.gps.length)h+='<p class="hint">Original en el GPS (tenelo abierto): '+g.gps.map(function(n){return '<a href="'+(D.guide.base||'')+n+'" target="_blank" rel="noopener">#'+n+'</a>'}).join(', ')+'</p>';
   h+='<div class="pager">'+(i>0?'<button id="pv"><small>Anterior</small>'+a.gestiones[i-1].title+'</button>':'<span style="flex:1"></span>')+(i<a.gestiones.length-1?'<button id="nx"><small>Siguiente</small>'+a.gestiones[i+1].title+'</button>':'<span style="flex:1"></span>')+'</div>';
   $('#app').innerHTML=h;
@@ -407,6 +491,8 @@ function viewGestion(a,g){
   btns.forEach(function(b){b.onclick=function(){var s=document.getElementById('s'+b.dataset.k);if(s)s.scrollIntoView({behavior:'smooth',block:'start'})}});
   function mark(){var cur=0;g.pasos.forEach(function(p,k){var e=document.getElementById('s'+k);if(e&&e.getBoundingClientRect().top<150)cur=k});btns.forEach(function(b,k){b.classList.toggle('on',k===cur)});var st=$('#chips'),ab=btns[cur];if(st&&ab&&st._c!==cur){st._c=cur;st.scrollLeft=ab.offsetLeft-20}}
   mark();window.onscroll=function(){if(document.querySelector('#chips'))mark();else window.onscroll=null};
+  document.querySelectorAll('[data-sg]').forEach(function(b){b.onclick=function(){if(b.dataset.sg!==g.id)goG(a.id,b.dataset.sg)}});
+  $('#fv').onclick=function(){var d=favs();if(d[g.id])delete d[g.id];else d[g.id]=1;store('gps_fav',JSON.stringify(d));viewGestion(a,g)};
   $('#dn').onclick=function(){var d=done();if(d[g.id])delete d[g.id];else d[g.id]=1;store('gps_done',JSON.stringify(d));viewGestion(a,g)};
   if(i>0)$('#pv').onclick=function(){nav('teoria-'+a.id+'-'+a.gestiones[i-1].id)};
   if(i<a.gestiones.length-1)$('#nx').onclick=function(){nav('teoria-'+a.id+'-'+a.gestiones[i+1].id)};
