@@ -399,9 +399,9 @@ function askPass(enc){
   });
 }
 function getGuide(){
-  return fetch('data/guide.json').then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null}).then(function(plain){
+  return fetch('data/guide.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null}).then(function(plain){
     if(plain)return plain;
-    return fetch('data/guide.enc').then(function(r){if(!r.ok)throw new Error('data/guide.enc');return r.json()}).then(function(enc){
+    return fetch('data/guide.enc',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('data/guide.enc');return r.json()}).then(function(enc){
       return idbGet('key').then(function(key){
         if(key)return decryptWith(key,enc).catch(function(){return askPass(enc)});
         return askPass(enc)})})})}
