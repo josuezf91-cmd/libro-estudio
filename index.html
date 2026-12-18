@@ -425,8 +425,8 @@ function viewHome(){
   var fr='<div class="frs">'+FRASES.map(function(f,i){return '<button class="fr" data-f="'+i+'"><span>'+f[0]+'</span>'+chev+'</button>'}).join('')+'</div>';
   var fk=Object.keys(fv).filter(function(k){return GMAP[k]}),fh='';
   if(fk.length)fh='<div class="sec2">Mis favoritas</div><div class="frs">'+fk.map(function(k){return '<button class="fr" data-fg="'+k+'"><span>'+(GMAP[k].title)+'</span>'+chev+'</button>'}).join('')+'</div>';
-  $('#app').innerHTML='<div class="hero2">'+rings+'<div class="dot"></div><div class="eb">Tu libro de estudio</div><h1>¿Qué te dice el cliente?</h1><p>Elegí la frase y te llevo a la gestión.</p></div>'+
-   '<div class="stack2" style="gap:0">'+'<div class="sec2" style="margin-top:6px">Lo que dice el cliente</div>'+fr+fh+'<div class="sec2">Por tema</div><div class="stack2" style="margin-top:0">'+h+pill+'</div></div>'+
+  $('#app').innerHTML='<div class="hero2">'+rings+'<div class="dot"></div><div class="eb">Tu libro de estudio</div><h1>¿Con qué tarjeta?</h1><p>Elegí el tipo de tarjeta y buscá la gestión.</p></div>'+
+   '<div class="stack2" style="gap:0">'+fh+'<div class="stack2" style="margin-top:6px">'+h+pill+'</div></div>'+
    '<div class="meter"><span>'+nd+' de '+T+' gestiones estudiadas</span><div class="tr"><i style="width:'+Math.round(nd/T*100)+'%"></i></div></div>';
   document.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){nav('teoria-'+b.dataset.a)}});
   document.querySelectorAll('[data-lib]').forEach(function(b){b.onclick=function(){nav('biblioteca')}});
