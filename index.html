@@ -333,6 +333,10 @@ var FRASES=[
 ];
 function favs(){try{return JSON.parse(store('gps_fav')||'{}')}catch(e){return {}}}
 function temaOf(id){for(var i=0;i<TEMAS.length;i++)if(TEMAS[i][4].indexOf(id)>=0)return i;return -1}
+var PAR={'m-reclamos':['c-desconoce','c-cargo','c-reclamos-esp','c-isla','c-adm','c-partidas','c-adelantos'],'m-da':['c-da-baja','c-da-alta','c-da-desconoce','c-da-mc'],'m-tarjeta':['c-repo','c-repo-norecibida','c-repo-especial','c-habil'],'m-claves':['c-pin','c-clave-unica','c-mistarjetas'],'m-compras':['c-referidas','c-viaje','c-exterior','c-assist'],'m-cuenta':['c-estados','c-saldos','c-limites','c-pagos','c-plan'],'m-tipos':['c-tipos','c-upscale','c-infinite','c-platinum','c-commercial','c-regalo','c-vip','c-carrefour'],'c-denuncia':['c-ipnook','c-wallets'],'d-consultas':['d-da','d-producto']};
+var PARENT={};Object.keys(PAR).forEach(function(p){PAR[p].forEach(function(c){PARENT[c]=p})});
+var ORDER={credito:['c-denuncia','m-reclamos','m-da','m-tarjeta','m-claves','m-compras','m-cuenta','m-tipos','c-s2s','c-chat'],debito:['d-denuncia','d-reclamos','d-referidas','d-consultas']};
+function vis(a){var l=a.gestiones.filter(function(g){return !PARENT[g.id]});var o=ORDER[a.id];if(!o)return l;return o.map(function(id){return GMAP[id]}).filter(Boolean).concat(l.filter(function(g){return o.indexOf(g.id)<0}))}
 function goG(ar,gid){nav('teoria-'+ar+'-'+gid)}
 function short(g){return (META[g.id]||[g.title])[0]}
 var IC0={
@@ -417,7 +421,7 @@ function viewHome(){
   D.guide.areas.forEach(function(a){
     var m=AREA[a.id]||AREA.credito,n=a.gestiones.filter(function(g){return dn[g.id]}).length;
     if(a.id==='consulta'){pill='<button class="pill" data-a="consulta">'+svg('list')+'<b>Consulta rápida</b><span>tablas y atajos</span></button>';return}
-    h+=cover(m[0],m[1],a.gestiones.length+' '+m[2]+(n?' · '+n+' estudiadas':''),a.title,CARD[a.id]||a.desc,'data-a="'+a.id+'"')});
+    h+=cover(m[0],m[1],vis(a).length+' '+m[2],a.title,CARD[a.id]||a.desc,'data-a="'+a.id+'"')});
   pill+='<button class="pill" data-lib="1" style="margin-top:10px">'+svg('list')+'<b>Biblioteca de fichas</b><span>'+Object.keys(D.lib).length+' fichas completas del GPS</span></button>';
   document.body.classList.add('home');
   var rings='<svg class="rings" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="52" opacity=".5"/><circle cx="150" cy="150" r="88" opacity=".35"/><circle cx="150" cy="150" r="124" opacity=".22"/><circle cx="150" cy="150" r="146" opacity=".12"/></svg>';
@@ -427,7 +431,7 @@ function viewHome(){
   if(fk.length)fh='<div class="sec2">Mis favoritas</div><div class="frs">'+fk.map(function(k){return '<button class="fr" data-fg="'+k+'"><span>'+(GMAP[k].title)+'</span>'+chev+'</button>'}).join('')+'</div>';
   $('#app').innerHTML='<div class="hero2">'+rings+'<div class="dot"></div><div class="eb">Tu libro de estudio</div><h1>¿Con qué tarjeta?</h1><p>Elegí el tipo de tarjeta y buscá la gestión.</p></div>'+
    '<div class="stack2" style="gap:0">'+fh+'<div class="stack2" style="margin-top:6px">'+h+pill+'</div></div>'+
-   '<div class="meter"><span>'+nd+' de '+T+' gestiones estudiadas</span><div class="tr"><i style="width:'+Math.round(nd/T*100)+'%"></i></div></div>';
+   '';
   document.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){nav('teoria-'+b.dataset.a)}});
   document.querySelectorAll('[data-lib]').forEach(function(b){b.onclick=function(){nav('biblioteca')}});
   document.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){var f=FRASES[+b.dataset.f];if(f[1].length===1)goG(f[1][0][0],f[1][0][1]);else nav('frase-'+b.dataset.f)}});
@@ -451,51 +455,31 @@ function viewTema(a,i){
 }
 function viewArea(a){
   crumbs([['Inicio','inicio'],[a.title]]);setTab('teoria');
-  if(a.id==='credito'){
-    var dn0=done(),h0='<h1 class="h">'+a.title+'</h1><p class="sub">Elegí el tema.</p>';
-    TEMAS.forEach(function(t,i){var n=t[4].filter(function(k){return dn0[k]}).length;h0+='<button class="trow" data-t="'+i+'" style="--tc:'+t[2]+'"><span class="tic">'+svg(t[1])+'</span><span><b>'+t[0]+'</b><small>'+t[3]+'</small></span><span class="n">'+(n?n+'/':'')+t[4].length+'</span></button>'});
-    $('#app').innerHTML=h0;
-    document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){nav('teoria-'+a.id+'-t-'+b.dataset.t)}});
-    return;
-  }
-  var dn=done(),m=AREA[a.id]||AREA.credito,col=a.id==='consulta'?'var(--blue)':m[0];
-  var h='<h1 class="h">'+a.title+'</h1><p class="sub">'+(a.id==='consulta'?'Tablas para verificar un dato en el momento.':'Tocá el caso que tenés en la línea.')+'</p>',cur=null,open=false;
-  a.gestiones.forEach(function(g){
-    var gr=a.gestiones.length>6?(g.grp||'').split(':')[0]:'';
-    if(!open||gr!==cur){if(open)h+='</div>';cur=gr;if(cur&&a.gestiones.length>6)h+='<div class="mgrp">'+cur+'</div>';h+='<div class="meds">';open=true}
-    var me=META[g.id]||[g.title,'card'];
-    h+='<button class="med" data-g="'+g.id+'" title="'+g.title+'" style="--rc:'+col+';--mc:'+(a.id==='llamada'?'var(--ink)':a.id==='debito'?'var(--deb)':'var(--blue)')+';--p:'+(dn[g.id]?'100%':'0%')+'"><span class="ring"><span class="in">'+svg(me[1])+'</span></span><b>'+me[0]+'</b></button>'});
-  if(open)h+='</div>';
-  if(a.gestiones.length<=6)h=h.replace('<div class="meds">','<div class="meds" style="margin-top:22px">');
-  h+='<p class="hint" style="margin-top:26px">El anillo se completa cuando marcás una gestión como estudiada.</p>';
+  var h='<h1 class="h">'+a.title+'</h1><p class="sub">'+(a.id==='consulta'?'Tablas para verificar un dato en el momento.':'Tocá lo que te piden en la línea.')+'</p>';
+  vis(a).forEach(function(g){h+='<button class="grow" data-g="'+g.id+'"><b>'+g.title+'</b><small>'+g.desc+'</small></button>'});
   $('#app').innerHTML=h;
-  document.querySelectorAll('.med').forEach(function(b){b.onclick=function(){nav('teoria-'+a.id+'-'+b.dataset.g)}});
+  document.querySelectorAll('.grow').forEach(function(b){b.onclick=function(){goG(a.id,b.dataset.g)}});
 }
 function viewGestion(a,g){
   store('gps_last',a.id+'|'+g.id);setTab('teoria');
-  var ti=a.id==='credito'?temaOf(g.id):-1;
-  crumbs(ti>=0?[['Inicio','inicio'],[a.title,'teoria-'+a.id],[TEMAS[ti][0],'teoria-'+a.id+'-t-'+ti]]:[['Inicio','inicio'],[a.title,'teoria-'+a.id]]);
-  var dn=done(),i=a.gestiones.indexOf(g),fv=favs();
+  var par=PARENT[g.id]?GMAP[PARENT[g.id]]:null;
+  crumbs(par?[['Inicio','inicio'],[a.title,'teoria-'+a.id],[par.title,'teoria-'+a.id+'-'+par.id],['Caso especial']]:[['Inicio','inicio'],[a.title,'teoria-'+a.id]]);
+  var fv=favs();
   function nm(t){return t.replace(/^\d+\s*·\s*/,'')}
   var h='<div class="gh">'+tags(g.tags)+'<h1>'+g.title+'</h1><p>'+g.desc+'</p></div>';
-  if(ti>=0)h+='<div class="sib">'+TEMAS[ti][4].map(function(id){var x=GMAP[id];return x?'<button data-sg="'+id+'"'+(id===g.id?' class="on"':'')+'>'+short(x)+'</button>':''}).join('')+'</div>';
+  if(par)h+='<div class="sib"><button id="bkp">← Volver a '+par.title+'</button></div>';
   h+='<div class="strip" id="chips">'+g.pasos.map(function(p,k){return '<button data-k="'+k+'">'+(k+1)+'. '+nm(p.t)+'</button>'}).join('')+'</div>';
   h+='<div class="thread">';
   g.pasos.forEach(function(p,k){h+='<section class="stp" id="s'+k+'"><h2>'+nm(p.t)+'</h2>'+p.html+'</section>'});
   h+='</div>';
-  h+='<div class="actions"><button class="btn'+(dn[g.id]?' done':'')+'" id="dn">'+(dn[g.id]?'✓ Estudiada':'Marcar como estudiada')+'</button> <button class="fav'+(fv[g.id]?' on':'')+'" id="fv">'+(fv[g.id]?'★ Favorita':'☆ Favorita')+'</button></div>';
-  if(g.gps&&g.gps.length)h+='<p class="hint">Original en el GPS (tenelo abierto): '+g.gps.map(function(n){return '<a href="'+(D.guide.base||'')+n+'" target="_blank" rel="noopener">#'+n+'</a>'}).join(', ')+'</p>';
-  h+='<div class="pager">'+(i>0?'<button id="pv"><small>Anterior</small>'+a.gestiones[i-1].title+'</button>':'<span style="flex:1"></span>')+(i<a.gestiones.length-1?'<button id="nx"><small>Siguiente</small>'+a.gestiones[i+1].title+'</button>':'<span style="flex:1"></span>')+'</div>';
+  h+='<div class="actions"><button class="fav'+(fv[g.id]?' on':'')+'" id="fv">'+(fv[g.id]?'★ Favorita':'☆ Favorita')+'</button></div>';
   $('#app').innerHTML=h;
   var btns=document.querySelectorAll('#chips button');
   btns.forEach(function(b){b.onclick=function(){var s=document.getElementById('s'+b.dataset.k);if(s)s.scrollIntoView({behavior:'smooth',block:'start'})}});
   function mark(){var cur=0;g.pasos.forEach(function(p,k){var e=document.getElementById('s'+k);if(e&&e.getBoundingClientRect().top<150)cur=k});btns.forEach(function(b,k){b.classList.toggle('on',k===cur)});var st=$('#chips'),ab=btns[cur];if(st&&ab&&st._c!==cur){st._c=cur;st.scrollLeft=ab.offsetLeft-20}}
   mark();window.onscroll=function(){if(document.querySelector('#chips'))mark();else window.onscroll=null};
-  document.querySelectorAll('[data-sg]').forEach(function(b){b.onclick=function(){if(b.dataset.sg!==g.id)goG(a.id,b.dataset.sg)}});
+  if(par)$('#bkp').onclick=function(){nav('teoria-'+a.id+'-'+par.id)};
   $('#fv').onclick=function(){var d=favs();if(d[g.id])delete d[g.id];else d[g.id]=1;store('gps_fav',JSON.stringify(d));viewGestion(a,g)};
-  $('#dn').onclick=function(){var d=done();if(d[g.id])delete d[g.id];else d[g.id]=1;store('gps_done',JSON.stringify(d));viewGestion(a,g)};
-  if(i>0)$('#pv').onclick=function(){nav('teoria-'+a.id+'-'+a.gestiones[i-1].id)};
-  if(i<a.gestiones.length-1)$('#nx').onclick=function(){nav('teoria-'+a.id+'-'+a.gestiones[i+1].id)};
 }
 
 var LIB=[];
