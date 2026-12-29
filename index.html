@@ -356,6 +356,9 @@ body:has(.cg){background:#EAF0F8!important}
 .cg .grow.gb b{font-size:17px!important;color:#10284A!important}
 .cg .grow.gb em{font-size:12.5px!important;font-weight:400!important;line-height:1.35;display:block;margin-top:2px}
 .cg .grow.gb:after{content:'';position:absolute;right:6px;top:50%;width:7px;height:7px;border:solid var(--c);border-width:2.5px 2.5px 0 0;transform:translateY(-50%) rotate(45deg)}
+
+#finb .seg{background:#E5EEFC}#finb .seg button{color:#1559C7}#finb .seg button.on{background:#1559C7;color:#fff}
+#finb .seg{margin-bottom:6px!important}.cg .grow.gb.off{cursor:default}.cg .grow.gb.off:after{display:none}.cg .grow.gb.off b{color:#8a99ae!important}
 </style>
 <script>
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
@@ -543,6 +546,18 @@ var GDESC={};
 var GCOL={'c-denuncia':'#D6453D','m-reclamos':'#E07B0A','m-da':'#0E9F8E','m-tarjeta':'#1559C7','m-claves':'#7A4FD6','m-compras':'#2E9E4F','m-cuenta':'#1559C7','m-tipos':'#D63F8C','c-s2s':'#0891B2','c-chat':'#6D5BD0','n-baja-plan':'#B8860B','n-anula-plan':'#C2410C','n-cancel-plan':'#0F766E','d-denuncia':'#D6453D','d-reclamos':'#E07B0A','d-referidas':'#2E9E4F','d-consultas':'#1559C7'};
 var CART={"fin": "<svg class=\"art\" viewBox=\"8 0 104 96\"><circle cx=\"60\" cy=\"48\" r=\"44\" fill=\"#E8F0FD\"/><rect x=\"33\" y=\"56\" width=\"14\" height=\"24\" rx=\"4\" fill=\"#9CC0FA\"/><rect x=\"53\" y=\"42\" width=\"14\" height=\"38\" rx=\"4\" fill=\"#4a8cf0\"/><rect x=\"73\" y=\"26\" width=\"14\" height=\"54\" rx=\"4\" fill=\"#1559C7\"/><circle cx=\"35\" cy=\"30\" r=\"13\" fill=\"#FFD66B\"/><path d=\"M35 23v14M39 26h-6a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6h-6\" stroke=\"#8a6200\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" transform=\"translate(0 -2)\"/></svg>", "da": "<svg class=\"art\" viewBox=\"8 0 104 96\"><circle cx=\"60\" cy=\"48\" r=\"44\" fill=\"#E2F4F0\"/><rect x=\"44\" y=\"27\" width=\"32\" height=\"42\" rx=\"5\" fill=\"#fff\"/><path d=\"M50 37h20M50 45h20M50 53h12\" stroke=\"#9bd8cd\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M29 45a31 31 0 0 1 52-20\" stroke=\"#0E9F8E\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M85 15v15H70\" stroke=\"#0E9F8E\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M91 51a31 31 0 0 1-52 20\" stroke=\"#0b6f66\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M35 81V66h15\" stroke=\"#0b6f66\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "cta": "<svg class=\"art\" viewBox=\"8 0 104 96\"><circle cx=\"60\" cy=\"48\" r=\"44\" fill=\"#FBF1DA\"/><rect x=\"34\" y=\"24\" width=\"52\" height=\"26\" rx=\"6\" fill=\"#e8b53a\" transform=\"rotate(-8 60 36)\"/><rect x=\"28\" y=\"36\" width=\"64\" height=\"42\" rx=\"9\" fill=\"#B8860B\"/><rect x=\"68\" y=\"49\" width=\"28\" height=\"17\" rx=\"8\" fill=\"#FFD66B\"/><circle cx=\"78\" cy=\"57.5\" r=\"3.5\" fill=\"#8a6200\"/></svg>"};
 function catArt(k){return (CART[k]||'').replace('<svg ','<svg aria-hidden="true" ')}
+function finBlock(c){
+  var k='b';try{k=store('gps_finb')==='a'?'a':'b'}catch(e){}
+  var x='<button class="dinfo" data-g="'+D.guide.fin.info+'"><i>i</i><span><b>Antes de gestionar</b></span></button><div class="seg"><button data-t="b"'+(k==='b'?' class="on"':'')+'>Bajas</button><button data-t="a"'+(k==='a'?' class="on"':'')+'>Altas</button></div>';
+  if(k==='b')c.items.forEach(function(id){var g=GMAP[id];if(g)x+=grow(g,c.c)});
+  else D.guide.fin.altas.forEach(function(r){var g=r[1]&&GMAP[r[1]],t='<b>'+r[0]+'</b><em>'+r[2]+'</em>';x+=g?'<button class="grow gb" data-g="'+g.id+'" style="--c:'+c.c+'">'+t+'</button>':'<div class="grow gb off">'+t+'</div>'});
+  return '<div id="finb">'+x+'</div>';
+}
+function finWire(a){
+  var c=(CATS[a.id]||[]).filter(function(c){return c.id==='fin'})[0];
+  document.querySelectorAll('#finb [data-g]').forEach(function(b){b.onclick=function(){goG(a.id,b.dataset.g)}});
+  document.querySelectorAll('#finb .seg button').forEach(function(b){b.onclick=function(){try{store('gps_finb',b.dataset.t)}catch(e){}$('#finb').outerHTML=finBlock(c);finWire(a)}});
+}
 var CATS={};
 function mini(a){return '<div class="mini '+(a&&a.id==='debito'?'db':'cr')+'"></div>'}
 function grow(g,k){return '<button class="grow gb" data-g="'+g.id+'" style="--c:'+k+'"><b>'+((META[g.id]||[g.title])[0]||g.title)+'</b>'+(g.clave?'<em>'+g.clave+'</em>':'')+'</button>'}
@@ -554,6 +569,7 @@ function viewArea(a){
 
       h+='<section class="cg'+(cl?' closed':'')+'" style="--c:'+c.c+'"><button class="ch" data-c="'+c.id+'">'+catArt(c.id)+'<span class="tt">'+c.t+'</span></button><div class="cb">';
       if(c.id==='da'){h+=daBlock()+'</div></section>';return}
+      if(c.id==='fin'&&D.guide.fin){c.items.forEach(function(id){used[id]=1});h+=finBlock(c)+'</div></section>';return}
       var any=false;c.items.forEach(function(id){var g=GMAP[id];if(g&&list.indexOf(g)>=0){used[id]=1;any=true;h+=grow(g,c.c)}});
       if(!any)h+='<p class="ce">Todavía sin gestiones.</p>';
       h+='</div></section>'});
@@ -561,7 +577,7 @@ function viewArea(a){
   if(list.length){h+='<div class="glist">';list.forEach(function(g){h+=grow(g,GCOL[g.id]||'#1559C7')});h+='</div>'}
   else if(!cats)h+='<p class="sub">Todavía no hay gestiones. Las vamos sumando.</p>';
   $('#app').innerHTML=h;
-  document.querySelectorAll('button.grow').forEach(function(b){b.onclick=function(){goG(a.id,b.dataset.g)}});daWire(a);
+  document.querySelectorAll('button.grow').forEach(function(b){b.onclick=function(){goG(a.id,b.dataset.g)}});daWire(a);finWire(a);
   document.querySelectorAll('.ch').forEach(function(b){b.onclick=function(){var s=b.closest('.cg'),c=s.classList.toggle('closed');try{store('gps_cat_'+b.dataset.c,c?'1':'0')}catch(e){}}});
 }
 
@@ -578,7 +594,7 @@ function daWire(a){
 function daBack(a,g){var l=[['Inicio','inicio'],[a.title,'teoria-'+a.id]];return l}
 function viewInfo(a,g){
   setTab('teoria');crumbs(daBack(a,g));
-  var h='<div class="live"><div class="mini db"></div><div class="lh"><div><h1>'+g.title+'</h1></div></div>';
+  var h='<div class="live">'+(g.id.indexOf('da-')===0?'<div class="mini db"></div>':mini(a))+'<div class="lh"><div><h1>'+g.title+'</h1></div></div>';
   g.pasos.forEach(function(p){h+='<section class="inf"><h2>'+p.t+'</h2>'+p.html+'</section>'});
   $('#app').innerHTML=h+'</div>';
 }
