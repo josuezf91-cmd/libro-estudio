@@ -425,7 +425,7 @@ function temaOf(id){for(var i=0;i<TEMAS.length;i++)if(TEMAS[i][4].indexOf(id)>=0
 var PAR={};
 var PARENT={};Object.keys(PAR).forEach(function(p){PAR[p].forEach(function(c){PARENT[c]=p})});
 var ORDER={};
-function vis(a){var l=a.gestiones.filter(function(g){return !PARENT[g.id]&&g.id.indexOf('da-')!==0});var o=ORDER[a.id];if(!o)return l;return o.map(function(id){return GMAP[id]}).filter(Boolean).concat(l.filter(function(g){return o.indexOf(g.id)<0}))}
+function vis(a){var l=a.gestiones.filter(function(g){return !PARENT[g.id]&&g.id.indexOf('da-')!==0&&g.id.indexOf('fa-')!==0});var o=ORDER[a.id];if(!o)return l;return o.map(function(id){return GMAP[id]}).filter(Boolean).concat(l.filter(function(g){return o.indexOf(g.id)<0}))}
 function goG(ar,gid){nav('teoria-'+ar+'-'+gid)}
 function short(g){return (META[g.id]||[g.title])[0]}
 var IC0={
