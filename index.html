@@ -338,6 +338,24 @@ h1.h,.lh h1,.gh h1{font:600 34px/1.05 var(--serif);font-variation-settings:'SOFT
 .cg{margin-bottom:28px!important}
 .dinfo{width:max-content!important;margin:-4px auto 20px!important;gap:8px!important;background:#FFF4CF!important;border-radius:30px!important;padding:6px 15px 6px 7px!important}
 .dinfo i{width:24px!important;height:24px!important;font-size:14px!important}.dinfo b{font:700 13px var(--sans,sans-serif)!important;color:#6b4b00}.dinfo small{display:none}
+
+body:has(.cg){background:#EAF0F8!important}
+.cg{background:#fff;border-radius:26px;padding:0 16px 8px!important;margin:44px 0 0!important;box-shadow:0 12px 28px -18px #10284a66}
+.cg.closed{padding-bottom:0!important}
+.cg:first-of-type{margin-top:30px!important}
+.ch{margin:0!important;padding:0 0 12px!important;gap:6px!important}
+.ch .art{width:62px!important;height:58px!important;margin-top:-28px;filter:drop-shadow(0 0 0 #fff)}
+.ch .art circle:first-child{stroke:#fff;stroke-width:7}
+.ch .tt{font-size:21px!important}
+.cg .dinfo{margin:-6px auto 14px!important;padding:4px 12px 4px 5px!important}
+.cg .dinfo i{width:20px!important;height:20px!important;font-size:12px!important}.cg .dinfo b{font-size:12px!important}
+.cg .seg{margin:0 0 4px!important;padding:3px!important}.cg .seg button{padding:8px 0!important;font-size:14px!important}
+.cg .who{font-size:12px!important;margin:6px 0 2px!important}
+.cg .grow.gb{position:relative;border:0!important;border-top:1px solid #E6ECF5!important;border-radius:0!important;margin:0!important;padding:13px 26px 13px 2px!important;width:100%;text-align:left}
+.ch+.cb>.cg .grow.gb:first-child{border-top-color:#E6ECF5!important}
+.cg .grow.gb b{font-size:17px!important;color:#10284A!important}
+.cg .grow.gb em{font-size:12.5px!important;font-weight:400!important;line-height:1.35;display:block;margin-top:2px}
+.cg .grow.gb:after{content:'';position:absolute;right:6px;top:50%;width:7px;height:7px;border:solid var(--c);border-width:2.5px 2.5px 0 0;transform:translateY(-50%) rotate(45deg)}
 </style>
 <script>
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
@@ -527,7 +545,7 @@ var CART={"fin": "<svg class=\"art\" viewBox=\"8 0 104 96\"><circle cx=\"60\" cy
 function catArt(k){return (CART[k]||'').replace('<svg ','<svg aria-hidden="true" ')}
 var CATS={};
 function mini(a){return '<div class="mini '+(a&&a.id==='debito'?'db':'cr')+'"></div>'}
-function grow(g,k){var n=(g.pasos||[]).length;return '<button class="grow gb" data-g="'+g.id+'" style="--c:'+k+'"><b>'+((META[g.id]||[g.title])[0]||g.title)+'</b>'+(n?'<em>'+(g.clave?g.clave+' · ':'')+n+(n===1?' paso':' pasos')+'</em>':'')+'</button>'}
+function grow(g,k){return '<button class="grow gb" data-g="'+g.id+'" style="--c:'+k+'"><b>'+((META[g.id]||[g.title])[0]||g.title)+'</b>'+(g.clave?'<em>'+g.clave+'</em>':'')+'</button>'}
 function viewArea(a){
   crumbs([['Inicio','inicio'],[a.title]]);setTab('teoria');
   var list=vis(a),cats=CATS[a.id],used={},h=cats?'':mini(a)+'<h1 class="h">'+a.title+'</h1>';
@@ -550,7 +568,7 @@ function viewArea(a){
 function daBlock(){
   var k='c';try{k=store('gps_datab')==='a'?'a':'c'}catch(e){}
   var x='<button class="dinfo grow-i" data-g="da-info"><i>i</i><span><b>Antes de gestionar</b><small>Lo general</small></span></button><div class="seg"><button data-t="c"'+(k==='c'?' class="on"':'')+'>Cerrados</button><button data-t="a"'+(k==='a'?' class="on"':'')+'>Abiertos</button></div><p class="who">'+D.guide.dag[k].who+'</p>';
-  D.guide.dag[k].rows.forEach(function(r){var g=r[1]&&GMAP[r[1]];x+=g?'<button class="grow gb" data-g="'+g.id+'" style="--c:#0E9F8E"><b>'+r[0]+'</b><em>'+(r[2]?r[2]+' · ':'')+g.pasos.length+' pasos</em></button>':'<div class="grow gb off" style="--c:#cbd5e3"><b>'+r[0]+'</b><em>Falta cargar</em></div>'});
+  D.guide.dag[k].rows.forEach(function(r){var g=r[1]&&GMAP[r[1]];x+=g?'<button class="grow gb" data-g="'+g.id+'" style="--c:#0E9F8E"><b>'+r[0]+'</b>'+(r[2]?'<em>'+r[2]+'</em>':'')+'</button>':'<div class="grow gb off" style="--c:#cbd5e3"><b>'+r[0]+'</b><em>Falta cargar</em></div>'});
   return '<div id="dab">'+x+'</div>';
 }
 function daWire(a){
