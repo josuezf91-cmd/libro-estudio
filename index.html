@@ -359,6 +359,9 @@ body:has(.cg){background:#EAF0F8!important}
 
 #finb .seg{background:#E5EEFC}#finb .seg button{color:#1559C7}#finb .seg button.on{background:#1559C7;color:#fff}
 #finb .seg{margin-bottom:6px!important}.cg .grow.gb.off{cursor:default}.cg .grow.gb.off:after{display:none}.cg .grow.gb.off b{color:#8a99ae!important}
+
+.catb .seg{background:color-mix(in srgb,var(--k) 16%,#fff)}.catb .seg button{color:var(--k)}.catb .seg button.on{background:var(--k);color:#fff}
+.catb .seg{margin-bottom:6px!important}.catb .ho{text-align:center;font-size:12px;color:#5f6f86;margin:6px 0 2px}
 </style>
 <script>
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
@@ -425,7 +428,7 @@ function temaOf(id){for(var i=0;i<TEMAS.length;i++)if(TEMAS[i][4].indexOf(id)>=0
 var PAR={};
 var PARENT={};Object.keys(PAR).forEach(function(p){PAR[p].forEach(function(c){PARENT[c]=p})});
 var ORDER={};
-function vis(a){var l=a.gestiones.filter(function(g){return !PARENT[g.id]&&g.id.indexOf('da-')!==0&&g.id.indexOf('fa-')!==0});var o=ORDER[a.id];if(!o)return l;return o.map(function(id){return GMAP[id]}).filter(Boolean).concat(l.filter(function(g){return o.indexOf(g.id)<0}))}
+function vis(a){var l=a.gestiones.filter(function(g){return !PARENT[g.id]&&g.id.indexOf('da-')!==0&&g.id.indexOf('fa-')!==0&&g.id.indexOf('au-info')!==0&&g.id.indexOf('cu-')!==0});var o=ORDER[a.id];if(!o)return l;return o.map(function(id){return GMAP[id]}).filter(Boolean).concat(l.filter(function(g){return o.indexOf(g.id)<0}))}
 function goG(ar,gid){nav('teoria-'+ar+'-'+gid)}
 function short(g){return (META[g.id]||[g.title])[0]}
 var IC0={
@@ -558,6 +561,20 @@ function finWire(a){
   document.querySelectorAll('#finb [data-g]').forEach(function(b){b.onclick=function(){goG(a.id,b.dataset.g)}});
   document.querySelectorAll('#finb .seg button').forEach(function(b){b.onclick=function(){try{store('gps_finb',b.dataset.t)}catch(e){}$('#finb').outerHTML=finBlock(c);finWire(a)}});
 }
+function catBlock(c){
+  var q=D.guide.cat[c.id],k=0;try{k=+store('gps_tab_'+c.id)||0}catch(e){}
+  var x='<button class="dinfo" data-g="'+q.info+'"><i>i</i><span><b>Antes de gestionar</b></span></button>',ids=q.rows||[];
+  if(q.tabs){if(!q.tabs[k])k=0;x+='<div class="seg">'+q.tabs.map(function(t,i){return '<button data-t="'+i+'"'+(i===k?' class="on"':'')+'>'+t[0]+'</button>'}).join('')+'</div><p class="ho">'+q.tabs[k][1]+'</p>';ids=q.tabs[k][2]}
+  ids.forEach(function(id){var g=GMAP[id];if(g)x+=grow(g,c.c)});
+  return '<div class="catb" data-c="'+c.id+'" style="--k:'+c.c+'">'+x+'</div>';
+}
+function catWire(a,root){
+  (root?[root]:[].slice.call(document.querySelectorAll('.catb'))).forEach(function(el){
+    var c=CATS[a.id].filter(function(c){return c.id===el.dataset.c})[0];
+    el.querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){goG(a.id,b.dataset.g)}});
+    el.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){try{store('gps_tab_'+c.id,b.dataset.t)}catch(e){}var t=document.createElement('div');t.innerHTML=catBlock(c);var n=t.firstChild;el.replaceWith(n);catWire(a,n)}});
+  });
+}
 var CATS={};
 function mini(a){return '<div class="mini '+(a&&a.id==='debito'?'db':'cr')+'"></div>'}
 function grow(g,k){return '<button class="grow gb" data-g="'+g.id+'" style="--c:'+k+'"><b>'+((META[g.id]||[g.title])[0]||g.title)+'</b>'+(g.clave?'<em>'+g.clave+'</em>':'')+'</button>'}
@@ -569,6 +586,7 @@ function viewArea(a){
 
       h+='<section class="cg'+(cl?' closed':'')+'" style="--c:'+c.c+'"><button class="ch" data-c="'+c.id+'">'+catArt(c.id)+'<span class="tt">'+c.t+'</span></button><div class="cb">';
       if(c.id==='da'){h+=daBlock()+'</div></section>';return}
+      if(D.guide.cat&&D.guide.cat[c.id]){c.items.forEach(function(id){used[id]=1});h+=catBlock(c)+'</div></section>';return}
       if(c.id==='fin'&&D.guide.fin){c.items.forEach(function(id){used[id]=1});h+=finBlock(c)+'</div></section>';return}
       var any=false;c.items.forEach(function(id){var g=GMAP[id];if(g&&list.indexOf(g)>=0){used[id]=1;any=true;h+=grow(g,c.c)}});
       if(!any)h+='<p class="ce">Todavía sin gestiones.</p>';
@@ -577,7 +595,7 @@ function viewArea(a){
   if(list.length){h+='<div class="glist">';list.forEach(function(g){h+=grow(g,GCOL[g.id]||'#1559C7')});h+='</div>'}
   else if(!cats)h+='<p class="sub">Todavía no hay gestiones. Las vamos sumando.</p>';
   $('#app').innerHTML=h;
-  document.querySelectorAll('button.grow').forEach(function(b){b.onclick=function(){goG(a.id,b.dataset.g)}});daWire(a);finWire(a);
+  document.querySelectorAll('button.grow').forEach(function(b){b.onclick=function(){goG(a.id,b.dataset.g)}});daWire(a);finWire(a);catWire(a);
   document.querySelectorAll('.ch').forEach(function(b){b.onclick=function(){var s=b.closest('.cg'),c=s.classList.toggle('closed');try{store('gps_cat_'+b.dataset.c,c?'1':'0')}catch(e){}}});
 }
 
